@@ -1,0 +1,252 @@
+/* Base & Typography */
+body {
+  background-color: #f8fafc; /* Very soft slate background */
+  margin: 0;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+.dashboard-container {
+  max-width: 700px; /* Narrower, more focused width like a mobile app */
+  margin: 40px auto;
+  padding: 0 20px;
+}
+
+/* Header & Progress Ring */
+.dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+}
+
+.title {
+  font-size: 2rem;
+  color: #0f172a;
+  margin: 0 0 5px 0;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.subtitle {
+  color: #64748b;
+  margin: 0;
+  font-size: 1rem;
+}
+
+/* Custom CSS Progress Circle */
+.progress-circle {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+}
+
+.progress-inner {
+  width: 56px;
+  height: 56px;
+  background-color: #f8fafc;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  color: #0f172a;
+  font-size: 0.9rem;
+}
+
+/* Day Selector (Horizontal Scroll/Tabs) */
+.day-selector {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 30px;
+  overflow-x: auto;
+  padding-bottom: 5px;
+  align-items: center;
+}
+
+.day-selector::-webkit-scrollbar {
+  display: none;
+}
+
+.day-tab {
+  padding: 12px 24px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 30px;
+  font-weight: 600;
+  color: #64748b;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.day-tab:hover {
+  background: #f1f5f9;
+}
+
+.day-tab.active {
+  background: #0f172a;
+  color: white;
+  border-color: #0f172a;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+}
+
+.reset-ghost-btn {
+  margin-left: auto;
+  background: transparent;
+  border: none;
+  color: #ef4444;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 10px;
+}
+
+.reset-ghost-btn:hover {
+  text-decoration: underline;
+}
+
+/* Meal Cards List */
+.meal-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.meal-card {
+  display: flex;
+  align-items: center;
+  background: white;
+  padding: 16px;
+  border-radius: 20px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.meal-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
+}
+
+.meal-card.completed {
+  background: #f8fafc;
+  opacity: 0.7;
+  border-color: #e2e8f0;
+}
+
+/* Card Image */
+.meal-image {
+  width: 80px;
+  height: 80px;
+  border-radius: 16px;
+  object-fit: cover;
+  margin-right: 20px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+}
+
+/* Card Info */
+.meal-info {
+  flex-grow: 1;
+}
+
+.meal-type {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #64748b;
+  font-weight: 700;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.meal-name {
+  margin: 0 0 10px 0;
+  font-size: 1.15rem;
+  color: #0f172a;
+  transition: color 0.3s;
+}
+
+.meal-card.completed .meal-name {
+  text-decoration: line-through;
+  color: #94a3b8;
+}
+
+/* Macros Badges */
+.meal-macros {
+  display: flex;
+  gap: 8px;
+}
+
+.macro {
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.macro.cal {
+  background: #fff1f2;
+  color: #e11d48;
+}
+
+.macro.pro {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.meal-card.completed .macro {
+  background: #f1f5f9;
+  color: #94a3b8;
+  filter: grayscale(100%);
+}
+
+/* Custom Checkbox UI */
+.meal-action {
+  padding-left: 15px;
+}
+
+.custom-checkbox {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid #cbd5e1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  background: white;
+}
+
+.custom-checkbox.checked {
+  background: #10b981;
+  border-color: #10b981;
+}
+
+.checkmark {
+  color: white;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+/* Success Banner */
+.success-banner {
+  margin-top: 30px;
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: white;
+  padding: 20px;
+  border-radius: 16px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 1.1rem;
+  box-shadow: 0 10px 20px rgba(16, 185, 129, 0.2);
+  animation: slideUp 0.5s ease;
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
