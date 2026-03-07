@@ -1,252 +1,391 @@
-/* Base & Typography */
-body {
-  background-color: #f8fafc; /* Very soft slate background */
-  margin: 0;
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+/* ================================
+   GLOBAL LAYOUT
+================================ */
+
+body{
+  margin:0;
+  font-family:'Inter',system-ui,-apple-system,sans-serif;
+  background:#020617;
+  color:#e2e8f0;
 }
 
-.dashboard-container {
-  max-width: 700px; /* Narrower, more focused width like a mobile app */
-  margin: 40px auto;
-  padding: 0 20px;
+.dashboard-container{
+  max-width:900px;
+  margin:60px auto;
+  padding:0 24px;
 }
 
-/* Header & Progress Ring */
-.dashboard-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 30px;
+
+/* ================================
+   HEADER
+================================ */
+
+.dashboard-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:40px;
 }
 
-.title {
-  font-size: 2rem;
-  color: #0f172a;
-  margin: 0 0 5px 0;
-  font-weight: 800;
-  letter-spacing: -0.5px;
+.title{
+  font-size:2.3rem;
+  font-weight:800;
+  color:#f8fafc;
 }
 
-.subtitle {
-  color: #64748b;
-  margin: 0;
-  font-size: 1rem;
+.subtitle{
+  color:#94a3b8;
+  margin-top:6px;
+  font-size:.95rem;
 }
 
-/* Custom CSS Progress Circle */
-.progress-circle {
-  width: 70px;
-  height: 70px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+
+/* ================================
+   PROGRESS RING
+================================ */
+
+.progress-ring-container{
+  display:flex;
+  align-items:center;
 }
 
-.progress-inner {
-  width: 56px;
-  height: 56px;
-  background-color: #f8fafc;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  color: #0f172a;
-  font-size: 0.9rem;
+.progress-circle{
+  width:85px;
+  height:85px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 10px 30px rgba(0,0,0,.5);
 }
 
-/* Day Selector (Horizontal Scroll/Tabs) */
-.day-selector {
-  display: flex;
-  gap: 12px;
-  margin-bottom: 30px;
-  overflow-x: auto;
-  padding-bottom: 5px;
-  align-items: center;
+.progress-inner{
+  width:65px;
+  height:65px;
+  border-radius:50%;
+  background:#020617;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:700;
+  font-size:.95rem;
+  color:#f8fafc;
 }
 
-.day-selector::-webkit-scrollbar {
-  display: none;
+
+/* ================================
+   STATS CARDS
+================================ */
+
+.stats-row{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:18px;
+  margin-bottom:35px;
 }
 
-.day-tab {
-  padding: 12px 24px;
-  background: white;
-  border: 1px solid #e2e8f0;
-  border-radius: 30px;
-  font-weight: 600;
-  color: #64748b;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: all 0.2s ease;
+.stat-card{
+  background:#0f172a;
+  border-radius:18px;
+  padding:20px;
+  text-align:center;
+  border:1px solid #1e293b;
+  box-shadow:0 10px 30px rgba(0,0,0,.45);
+  transition:.25s ease;
 }
 
-.day-tab:hover {
-  background: #f1f5f9;
+.stat-card:hover{
+  transform:translateY(-5px);
+  box-shadow:0 18px 35px rgba(0,0,0,.6);
 }
 
-.day-tab.active {
-  background: #0f172a;
-  color: white;
-  border-color: #0f172a;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+.stat-card h3{
+  margin:0;
+  font-size:1.6rem;
+  color:#f8fafc;
 }
 
-.reset-ghost-btn {
-  margin-left: auto;
-  background: transparent;
-  border: none;
-  color: #ef4444;
-  font-weight: 600;
-  cursor: pointer;
-  padding: 10px;
+.stat-card p{
+  margin-top:6px;
+  font-size:.85rem;
+  color:#94a3b8;
 }
 
-.reset-ghost-btn:hover {
-  text-decoration: underline;
+
+/* ================================
+   DAY SELECTOR
+================================ */
+
+.day-selector{
+  display:flex;
+  gap:10px;
+  margin-bottom:20px;
+  overflow-x:auto;
+  align-items:center;
 }
 
-/* Meal Cards List */
-.meal-list {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+.day-selector::-webkit-scrollbar{
+  display:none;
 }
 
-.meal-card {
-  display: flex;
-  align-items: center;
-  background: white;
-  padding: 16px;
-  border-radius: 20px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
-  cursor: pointer;
-  border: 1px solid transparent;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+.day-tab{
+  padding:10px 22px;
+  border-radius:30px;
+  border:1px solid #1e293b;
+  background:#0f172a;
+  font-weight:600;
+  color:#cbd5f5;
+  cursor:pointer;
+  transition:.25s;
 }
 
-.meal-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
+.day-tab:hover{
+  background:#1e293b;
 }
 
-.meal-card.completed {
-  background: #f8fafc;
-  opacity: 0.7;
-  border-color: #e2e8f0;
+.day-tab.active{
+  background:linear-gradient(135deg,#6366f1,#4f46e5);
+  color:white;
+  border:none;
+  box-shadow:0 10px 25px rgba(99,102,241,.5);
 }
 
-/* Card Image */
-.meal-image {
-  width: 80px;
-  height: 80px;
-  border-radius: 16px;
-  object-fit: cover;
-  margin-right: 20px;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+.nav-day{
+  width:36px;
+  height:36px;
+  border-radius:50%;
+  border:none;
+  background:#0f172a;
+  color:white;
+  font-size:16px;
+  cursor:pointer;
+  box-shadow:0 4px 12px rgba(0,0,0,.5);
 }
 
-/* Card Info */
-.meal-info {
-  flex-grow: 1;
+.reset-ghost-btn{
+  margin-left:auto;
+  background:transparent;
+  border:none;
+  color:#ef4444;
+  font-weight:600;
+  cursor:pointer;
+  padding:8px;
 }
 
-.meal-type {
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  color: #64748b;
-  font-weight: 700;
-  display: block;
-  margin-bottom: 4px;
+.reset-ghost-btn:hover{
+  text-decoration:underline;
 }
 
-.meal-name {
-  margin: 0 0 10px 0;
-  font-size: 1.15rem;
-  color: #0f172a;
-  transition: color 0.3s;
+
+/* ================================
+   DAY PROGRESS
+================================ */
+
+.day-progress{
+  font-size:.9rem;
+  color:#cbd5f5;
+  margin-bottom:20px;
+  font-weight:600;
 }
 
-.meal-card.completed .meal-name {
-  text-decoration: line-through;
-  color: #94a3b8;
+
+/* ================================
+   MEAL LIST
+================================ */
+
+.meal-list{
+  display:flex;
+  flex-direction:column;
+  gap:16px;
 }
 
-/* Macros Badges */
-.meal-macros {
-  display: flex;
-  gap: 8px;
+
+/* ================================
+   MEAL CARD
+================================ */
+
+.meal-card{
+  display:flex;
+  align-items:center;
+  background:#0f172a;
+  border-radius:20px;
+  padding:16px;
+  border:1px solid #1e293b;
+  box-shadow:0 10px 25px rgba(0,0,0,.5);
+  cursor:pointer;
+  transition:.25s ease;
 }
 
-.macro {
-  padding: 4px 10px;
-  border-radius: 12px;
-  font-size: 0.75rem;
-  font-weight: 600;
+.meal-card:hover{
+  transform:translateY(-3px);
+  box-shadow:0 15px 35px rgba(0,0,0,.6);
 }
 
-.macro.cal {
-  background: #fff1f2;
-  color: #e11d48;
+.meal-card.completed{
+  background:#020617;
+  opacity:.7;
 }
 
-.macro.pro {
-  background: #eff6ff;
-  color: #2563eb;
+
+/* ================================
+   MEAL IMAGE
+================================ */
+
+.meal-image{
+  width:85px;
+  height:85px;
+  border-radius:18px;
+  object-fit:cover;
+  margin-right:18px;
+  box-shadow:0 6px 15px rgba(0,0,0,.6);
 }
 
-.meal-card.completed .macro {
-  background: #f1f5f9;
-  color: #94a3b8;
-  filter: grayscale(100%);
+
+/* ================================
+   MEAL INFO
+================================ */
+
+.meal-info{
+  flex:1;
 }
 
-/* Custom Checkbox UI */
-.meal-action {
-  padding-left: 15px;
+.meal-type{
+  font-size:.72rem;
+  text-transform:uppercase;
+  letter-spacing:1px;
+  font-weight:700;
+  color:#94a3b8;
 }
 
-.custom-checkbox {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: 2px solid #cbd5e1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.2s;
-  background: white;
+.meal-name{
+  margin:6px 0 10px 0;
+  font-size:1.15rem;
+  font-weight:700;
+  color:#f8fafc;
 }
 
-.custom-checkbox.checked {
-  background: #10b981;
-  border-color: #10b981;
+.meal-card.completed .meal-name{
+  text-decoration:line-through;
+  color:#64748b;
 }
 
-.checkmark {
-  color: white;
-  font-size: 1.1rem;
-  line-height: 1;
+
+/* ================================
+   MACROS
+================================ */
+
+.meal-macros{
+  display:flex;
+  gap:8px;
 }
 
-/* Success Banner */
-.success-banner {
-  margin-top: 30px;
-  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-  color: white;
-  padding: 20px;
-  border-radius: 16px;
-  text-align: center;
-  font-weight: 700;
-  font-size: 1.1rem;
-  box-shadow: 0 10px 20px rgba(16, 185, 129, 0.2);
-  animation: slideUp 0.5s ease;
+.macro{
+  padding:4px 10px;
+  border-radius:14px;
+  font-size:.75rem;
+  font-weight:600;
 }
 
-@keyframes slideUp {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
+.macro.cal{
+  background:#7f1d1d;
+  color:#fecaca;
+}
+
+.macro.pro{
+  background:#1e3a8a;
+  color:#bfdbfe;
+}
+
+.meal-card.completed .macro{
+  background:#1e293b;
+  color:#64748b;
+}
+
+
+/* ================================
+   CHECKBOX
+================================ */
+
+.meal-action{
+  padding-left:10px;
+}
+
+.custom-checkbox{
+  width:34px;
+  height:34px;
+  border-radius:50%;
+  border:2px solid #475569;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  transition:.2s;
+  background:#020617;
+}
+
+.custom-checkbox.checked{
+  background:#10b981;
+  border-color:#10b981;
+}
+
+.checkmark{
+  color:white;
+  font-size:1rem;
+}
+
+
+/* ================================
+   SUCCESS BANNER
+================================ */
+
+.success-banner{
+  margin-top:30px;
+  padding:22px;
+  border-radius:16px;
+  background:linear-gradient(135deg,#10b981,#059669);
+  color:white;
+  font-weight:700;
+  text-align:center;
+  box-shadow:0 15px 35px rgba(16,185,129,.4);
+  animation:slideUp .5s ease;
+}
+
+@keyframes slideUp{
+  from{
+    opacity:0;
+    transform:translateY(25px);
+  }
+  to{
+    opacity:1;
+    transform:translateY(0);
+  }
+}
+
+
+/* ================================
+   MOBILE
+================================ */
+
+@media(max-width:600px){
+
+  .dashboard-header{
+    flex-direction:column;
+    align-items:flex-start;
+    gap:12px;
+  }
+
+  .stats-row{
+    grid-template-columns:1fr;
+  }
+
+  .meal-card{
+    flex-direction:column;
+    align-items:flex-start;
+  }
+
+  .meal-image{
+    width:100%;
+    height:170px;
+    margin-bottom:10px;
+  }
+
 }

@@ -10,6 +10,14 @@ function App() {
     "https://images.unsplash.com/photo-1518611012118-696072aa579a"
   ];
 
+  const galleryImages = [
+    "https://images.unsplash.com/photo-1517836357463-d25dfeac3438",
+    "https://images.unsplash.com/photo-1506126613408-eca07ce68773",
+    "https://images.unsplash.com/photo-1546069901-ba9599a7e63c",
+    "https://images.unsplash.com/photo-1554284126-aa88f22d8b74",
+    "https://images.unsplash.com/photo-1599058917212-d750089bc07e"
+  ];
+
   const [currentImage, setCurrentImage] = useState(0);
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
@@ -18,265 +26,371 @@ function App() {
 
   const chatEndRef = useRef(null);
 
-  /* HERO IMAGE AUTO SWIPE */
+  /* HERO SLIDER */
+
   useEffect(() => {
     const slider = setInterval(() => {
-      setCurrentImage((prev) => (prev + 1) % images.length);
+      setCurrentImage(prev => (prev + 1) % images.length);
     }, 5000);
     return () => clearInterval(slider);
   }, []);
 
-  /* CHAT AUTO SCROLL */
+  /* AUTO SCROLL */
+
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, loading]);
 
-  /* -----------------------------------------------------------
-     BULLETPROOF TEXT PARSER
-  -------------------------------------------------------------*/
-  const parseMealsFromText = (text, mealTypes, defaultImages, dayIndex) => {
-    let mealsForDay = [];
-    mealTypes.forEach((meal, index) => {
-        // Look for "Breakfast:", "Breakfast -", etc., and grab the text after it
-        const mealRegex = new RegExp(`${meal}[^a-zA-Z]*(.*?)(?:\n|kcal|calories|protein|Lunch|Snack|Dinner|$)`, "i");
-        const match = text.match(mealRegex);
 
-        let foodName = `${meal} (Not Specified)`;
-        let calories = 300 + (index * 50);
-        let protein = "15g";
+  /* ==============================
+      DETECT REQUESTED DAYS
+  ============================== */
 
-        if (match && match[1]) {
-            foodName = match[1].replace(/[*•\-]/g, '').trim();
-            if (foodName.length > 35) foodName = foodName.substring(0, 35) + "...";
-            if (foodName.length === 0) foodName = `${meal} Meal`;
-
-            const chunk = text.substring(match.index, match.index + 150);
-            const calMatch = chunk.match(/(\d+)\s*(kcal|cal|calories)/i);
-            if (calMatch) calories = parseInt(calMatch[1]);
-            const proMatch = chunk.match(/(\d+)\s*(g|grams)?\s*protein/i);
-            if (proMatch) protein = proMatch[1] + "g";
-        }
-
-        mealsForDay.push({
-            id: `d${dayIndex}-m${index + 1}`,
-            type: meal,
-            name: foodName,
-            calories: calories,
-            protein: protein,
-            image: defaultImages[meal]
-        });
-    });
-    return mealsForDay;
+  const getRequestedDays = (text) => {
+    const match = text.match(/(\d+)\s*day/i);
+    return match ? parseInt(match[1]) : null;
   };
+
+
+  /* ==============================
+      DIET PLAN PARSER
+  ============================== */
+
+  const parseMealsFromText = (text, mealTypes, dayIndex) => {
+
+    let meals = [];
+
+    mealTypes.forEach((meal, index) => {
+
+      const regex = new RegExp(`${meal}[^a-zA-Z]*(.*?)(?:\\n|Lunch|Snack|Dinner|$)`, "i");
+      const match = text.match(regex);
+
+      let foodName = `${meal} meal`;
+
+      if (match && match[1]) {
+        foodName = match[1].replace(/[*•-]/g, "").trim();
+      }
+
+      meals.push({
+        id: `d${dayIndex}-m${index}`,
+        type: meal,
+        name: foodName,
+        calories: 300 + index * 100,
+        protein: `${15 + index * 5}g`
+      });
+
+    });
+
+    return meals;
+  };
+
 
   const extractPlanFromText = (text) => {
+
     const plan = {};
     const mealTypes = ["Breakfast", "Lunch", "Snack", "Dinner"];
-    const isVeg = text.toLowerCase().includes("veg");
 
-    const defaultImages = {
-      Breakfast: isVeg ? "https://images.unsplash.com/photo-1525351484163-7529414344d8" : "https://images.unsplash.com/photo-1517673132405-a56a62b18caf",
-      Lunch: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd",
-      Snack: "https://images.unsplash.com/photo-1604908177522-3c7f9c9e984c",
-      Dinner: isVeg ? "https://images.unsplash.com/photo-1546069901-ba9599a7e63c" : "https://images.unsplash.com/photo-1555939594-58d7cb561ad1"
-    };
-
-    // Split text by "Day 1", "Day 2", etc.
-    const dayBlocks = text.split(/(?:\*\*|#)?\s*Day\s*[:\-]?\s*(\d+)\s*(?:\*\*|#)?/i);
+    const dayBlocks = text.split(/day\s*(\d+)/i);
 
     if (dayBlocks.length > 1) {
-        for (let i = 1; i < dayBlocks.length; i += 2) {
-            const dayNum = dayBlocks[i];
-            const dayText = dayBlocks[i+1] || "";
-            plan[dayNum] = parseMealsFromText(dayText, mealTypes, defaultImages, dayNum);
-        }
-    } else {
-        // If the AI forgot to say "Day 1", assume it's all just one day.
-        plan["1"] = parseMealsFromText(text, mealTypes, defaultImages, "1");
+
+      for (let i = 1; i < dayBlocks.length; i += 2) {
+
+        const dayNum = dayBlocks[i];
+        const dayText = dayBlocks[i + 1] || "";
+
+        plan[dayNum] = parseMealsFromText(dayText, mealTypes, dayNum);
+
+      }
+
     }
 
-    // Check if the parser actually found any real meals
-    const foundRealMeals = Object.values(plan).some(dayMeals => 
-      dayMeals.some(meal => !meal.name.includes("(Not Specified)"))
-    );
-
-    return foundRealMeals ? plan : null;
-  };
-
-  /* -----------------------------------------------------------
-     SAFETY NET: FALLBACK GENERATOR
-  -------------------------------------------------------------*/
-  const generateFallbackPlan = (userText) => {
-    const isVeg = userText.toLowerCase().includes("veg") || userText.toLowerCase().includes("vegetarian");
-    const daysMatch = userText.match(/(\d+)\s*day/i);
-    const numDays = daysMatch ? parseInt(daysMatch[1]) : 3;
-    let plan = {};
-    
-    for (let i = 1; i <= numDays; i++) {
-      plan[i] = [
-        { id: `d${i}-m1`, type: "Breakfast", name: isVeg ? "Avocado Toast" : "Eggs & Bacon", calories: 350, protein: "15g", image: isVeg ? "https://images.unsplash.com/photo-1525351484163-7529414344d8" : "https://images.unsplash.com/photo-1517673132405-a56a62b18caf" },
-        { id: `d${i}-m2`, type: "Lunch", name: isVeg ? "Quinoa Salad" : "Chicken & Rice", calories: 400, protein: "20g", image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd" },
-        { id: `d${i}-m3`, type: "Snack", name: "Mixed Nuts", calories: 200, protein: "8g", image: "https://images.unsplash.com/photo-1604908177522-3c7f9c9e984c" },
-        { id: `d${i}-m4`, type: "Dinner", name: isVeg ? "Tofu Stir-fry" : "Grilled Salmon", calories: 450, protein: "30g", image: isVeg ? "https://images.unsplash.com/photo-1546069901-ba9599a7e63c" : "https://images.unsplash.com/photo-1555939594-58d7cb561ad1" }
-      ];
-    }
     return plan;
   };
 
-  /* AI BUTTON GENERATOR */
-  const generateButtons = (userText) => {
-    if (!userText) return null;
-    let buttons = [];
-    if (/\b(breakfast|lunch|dinner|meal plan|calories|protein|diet|food)\b/i.test(userText)) {
-      buttons.push({ label: "🥗 Open Diet Plan", url: "/diet" });
+
+  /* ==============================
+      FALLBACK PLAN
+  ============================== */
+
+  const generateFallbackPlan = (days) => {
+
+    const mealTypes = ["Breakfast", "Lunch", "Snack", "Dinner"];
+
+    let plan = {};
+
+    for (let i = 1; i <= days; i++) {
+
+      plan[i] = mealTypes.map((meal, index) => ({
+        id: `d${i}-m${index}`,
+        type: meal,
+        name: `${meal} healthy meal`,
+        calories: 350 + index * 100,
+        protein: `${15 + index * 5}g`
+      }));
+
     }
-    if (/\b(workout|exercise|training|fitness|gym)\b/i.test(userText)) {
-      buttons.push({ label: "🏋️ Start Workout", url: "/workout" });
-    }
-    return buttons.length > 0 ? buttons : null;
+
+    return plan;
   };
 
-  /* SEND MESSAGE */
+
+  /* ==============================
+      BUTTON GENERATOR
+  ============================== */
+
+  const generateButtons = (text) => {
+
+    let buttons = [];
+
+    if (/\b(diet|meal plan|food)\b/i.test(text)) {
+      buttons.push({ label: "🥗 Open Diet Plan", url: "/diet" });
+    }
+
+    if (/\b(workout|exercise|gym)\b/i.test(text)) {
+      buttons.push({ label: "🏋️ Start Workout", url: "/workout" });
+    }
+
+    return buttons.length ? buttons : null;
+  };
+
+
+  /* ==============================
+      SEND MESSAGE
+  ============================== */
+
   const sendMessage = async () => {
+
     if (!input) return;
 
     const userMessage = { sender: "user", text: input };
+
     setMessages(prev => [...prev, userMessage]);
+
     setInput("");
     setLoading(true);
 
+    const requestedDays = getRequestedDays(input);
+
     try {
+
       const response = await fetch("http://127.0.0.1:8000/aromi", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: userMessage.text })
+        body: JSON.stringify({ message: input })
       });
 
       const data = await response.json();
-      const aiTextReply = data.reply || "Sorry, I couldn't generate a response.";
-      
-      // 1. Try to parse the text
-      let generatedPlan = extractPlanFromText(aiTextReply);
+      const aiReply = data.reply || "Sorry I couldn't respond.";
 
-      // 2. THE SAFETY NET: If parsing failed, use the fallback!
-      if (!generatedPlan && /\b(diet|meal plan|food)\b/i.test(userMessage.text)) {
-        console.warn("Parser failed to read AI text. Triggering fallback UI.");
-        generatedPlan = generateFallbackPlan(userMessage.text);
+      let plan = extractPlanFromText(aiReply);
+
+      if (Object.keys(plan).length === 0 && /\b(diet|meal)\b/i.test(input)) {
+
+        const days = requestedDays || 3;
+
+        plan = generateFallbackPlan(days);
+
       }
 
-      // 3. Save to storage
-      if (generatedPlan) {
-        localStorage.setItem("aromi_active_diet", JSON.stringify(generatedPlan));
-        localStorage.removeItem("diet_dashboard_tracker"); 
+      if (plan && Object.keys(plan).length > 0) {
+        localStorage.setItem("aromi_active_diet", JSON.stringify(plan));
       }
 
       setMessages(prev => [
-        ...prev, 
+        ...prev,
         {
           sender: "bot",
-          text: aiTextReply,
-          buttons: generateButtons(userMessage.text)
+          text: aiReply,
+          buttons: generateButtons(input)
         }
       ]);
 
     } catch {
-      // If n8n completely crashes, STILL trigger the fallback!
-      const fallback = generateFallbackPlan(userMessage.text);
+
+      const fallback = generateFallbackPlan(requestedDays || 3);
+
       localStorage.setItem("aromi_active_diet", JSON.stringify(fallback));
-      localStorage.removeItem("diet_dashboard_tracker");
 
       setMessages(prev => [
         ...prev,
-        { 
-          sender: "bot", 
-          text: "⚠️ AROMI is currently offline, but I generated an emergency plan for you!",
-          buttons: generateButtons(userMessage.text)
+        {
+          sender: "bot",
+          text: "⚠️ AROMI server unavailable. Generated temporary plan.",
+          buttons: generateButtons(input)
         }
       ]);
+
     }
 
     setLoading(false);
   };
 
+
+  /* ==============================
+        UI
+  ============================== */
+
   return (
-    <div>
+    <div className="app">
+
+      <video autoPlay muted loop className="video-bg">
+        <source src="https://cdn.coverr.co/videos/coverr-man-running-on-a-treadmill-9713/1080p.mp4" type="video/mp4"/>
+      </video>
+
+      <div className="overlay"></div>
+
       {/* NAVBAR */}
+
       <div className="navbar">
+
         <h2>🤖 ArogyaMithra</h2>
+
         <div className="nav-links">
-          <a href="#">Home</a>
-          <a href="#">Features</a>
-          <a href="#">About</a>
-          <a href="#">Contact</a>
+          <a href="#home">Home</a>
+          <a href="#features">Features</a>
+          <a href="#about">About</a>
+          <a href="#contact">Contact</a>
         </div>
+
       </div>
 
-      {/* HERO SECTION */}
-      <div className="hero">
+      {/* HERO */}
+
+      <section id="home" className="hero">
+
         <div className="hero-text">
-          <h1>Meet AROMI 🤖</h1>
-          <p>AROMI is your AI powered wellness assistant helping you stay healthy with personalized fitness, diet and lifestyle advice.</p>
-          <button className="try-btn" onClick={() => setOpen(true)}>Try AROMI</button>
+
+          <h1>Meet AroMi 🤖</h1>
+
+          <p>Your AI wellness companion for fitness, diet and healthy lifestyle guidance.</p>
+
+          <button className="try-btn" onClick={() => setOpen(true)}>
+            Try AROMI
+          </button>
+
         </div>
+
         <div className="hero-slider">
-          <img src={images[currentImage]} className="hero-img" alt="Hero slider" />
+          <img src={images[currentImage]} className="hero-img" alt="fitness"/>
         </div>
-      </div>
+
+      </section>
 
       {/* FEATURES */}
-      <div className="features">
+
+      <section id="features" className="features">
+
         <h2>Why Choose AROMI</h2>
+
         <div className="feature-grid">
-          <div className="feature-card">🏋️ AI Fitness Guidance<p>Personalized workout plans for your lifestyle.</p></div>
-          <div className="feature-card">🥗 Smart Diet Advice<p>Healthy meal recommendations powered by AI.</p></div>
-          <div className="feature-card">🧘 Stress Management<p>Mindfulness and relaxation techniques.</p></div>
-        </div>
-      </div>
 
-      {/* STATS */}
-      <div className="stats">
-        <h2>AROMI Impact</h2>
-        <div className="stats-grid">
-          <div><h1>24/7</h1><p>AI Wellness Support</p></div>
-          <div><h1>10K+</h1><p>Health Tips Generated</p></div>
-          <div><h1>100%</h1><p>Personalized Guidance</p></div>
-        </div>
-      </div>
+          <div className="feature-card">
+            <h3>🏋️ AI Fitness</h3>
+            <p>Personalized workouts based on your goals</p>
+          </div>
 
-      {/* FLOATING AI BUTTON */}
-      <div className="chat-icon" onClick={() => setOpen(!open)}>🤖</div>
+          <div className="feature-card">
+            <h3>🥗 Smart Diet</h3>
+            <p>AI generated healthy meal plans</p>
+          </div>
+
+          <div className="feature-card">
+            <h3>🧘 Mental Wellness</h3>
+            <p>Stress management and mindfulness</p>
+          </div>
+
+        </div>
+
+      </section>
+
+      {/* GALLERY */}
+
+      <section className="gallery">
+
+        <h2>Healthy Lifestyle</h2>
+
+        <div className="carousel">
+
+          <div className="carousel-track">
+
+            {[...galleryImages, ...galleryImages].map((img, index) => (
+              <img key={index} src={img} alt="fitness"/>
+            ))}
+
+          </div>
+
+        </div>
+
+      </section>
+
+      {/* FLOATING CHAT BUTTON */}
+
+      <div className="chat-icon" onClick={() => setOpen(!open)}>
+        🤖
+      </div>
 
       {/* CHAT WINDOW */}
+
       {open && (
+
         <div className="chat-popup">
-          <div className="chat-header">🤖 AROMI Assistant</div>
-          <div className="chat-body">
-            {messages.map((msg, index) => (
-              <div key={index} className={msg.sender}>
-                <p style={{ whiteSpace: "pre-wrap" }}>{msg.text}</p>
-                {msg.buttons && (
-                  <div className="bot-links">
-                    {msg.buttons.map((btn, i) => (
-                      <a key={i} href={btn.url} className="chat-btn">{btn.label}</a>
-                    ))}
-                  </div>
-                )}
-              </div>
-            ))}
-            {loading && <div className="bot typing">AROMI is thinking...</div>}
-            <div ref={chatEndRef}></div>
+
+          <div className="chat-header">
+            🤖 AROMI Assistant
           </div>
+
+          <div className="chat-body">
+
+            {messages.map((msg, index) => (
+
+              <div key={index} className={msg.sender}>
+
+                <p style={{ whiteSpace: "pre-wrap" }}>{msg.text}</p>
+
+                {msg.buttons && (
+
+                  <div className="bot-links">
+
+                    {msg.buttons.map((btn, i) => (
+
+                      <a key={i} href={btn.url} className="chat-btn">
+                        {btn.label}
+                      </a>
+
+                    ))}
+
+                  </div>
+
+                )}
+
+              </div>
+
+            ))}
+
+            {loading && <div className="bot typing">AROMI is thinking...</div>}
+
+            <div ref={chatEndRef}></div>
+
+          </div>
+
           <div className="chat-input">
+
             <input
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && sendMessage()}
+              onKeyDown={(e) => e.key === "Enter" && sendMessage()}
               placeholder="Ask AROMI..."
             />
+
             <button onClick={sendMessage}>Send</button>
+
           </div>
+
         </div>
+
       )}
+
     </div>
   );
 }
